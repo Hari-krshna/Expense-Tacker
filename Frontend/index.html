@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spendwise — Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">Spendwise</span>
+    </div>
+    <nav class="nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">▦</span> Dashboard
+      </a>
+      <a href="#" class="nav-item" data-page="transactions">
+        <span class="nav-icon">⇄</span> Transactions
+      </a>
+      <a href="#" class="nav-item" data-page="add">
+        <span class="nav-icon">＋</span> Add Entry
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="connection-status" id="connectionStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">Connecting…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section class="page active" id="page-dashboard">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub" id="currentMonthLabel">Loading…</p>
+        </div>
+        <div class="month-nav">
+          <button class="month-btn" id="prevMonth">‹</button>
+          <button class="month-btn" id="nextMonth">›</button>
+        </div>
+      </header>
+
+      <!-- Summary cards -->
+      <div class="cards-grid">
+        <div class="card card--income">
+          <div class="card-label">Total Income</div>
+          <div class="card-amount" id="totalIncome">₹0.00</div>
+          <div class="card-tag">This month</div>
+        </div>
+        <div class="card card--expense">
+          <div class="card-label">Total Expenses</div>
+          <div class="card-amount" id="totalExpenses">₹0.00</div>
+          <div class="card-tag">This month</div>
+        </div>
+        <div class="card card--balance">
+          <div class="card-label">Net Balance</div>
+          <div class="card-amount" id="netBalance">₹0.00</div>
+          <div class="card-tag">Income − Expenses</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-box">
+          <h3 class="chart-title">Monthly Trend</h3>
+          <canvas id="trendChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3 class="chart-title">By Category</h3>
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent transactions -->
+      <div class="recent-box">
+        <h3 class="chart-title">Recent Transactions</h3>
+        <div id="recentList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <!-- ===== TRANSACTIONS PAGE ===== -->
+    <section class="page" id="page-transactions">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title">Transactions</h1>
+          <p class="page-sub">All your entries</p>
+        </div>
+        <div class="filters">
+          <select class="filter-select" id="filterType">
+            <option value="">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select class="filter-select" id="filterCategory">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+      </header>
+      <div id="txList" class="tx-list"></div>
+    </section>
+
+    <!-- ===== ADD / EDIT PAGE ===== -->
+    <section class="page" id="page-add">
+      <header class="page-header">
+        <div>
+          <h1 class="page-title" id="formTitle">Add Entry</h1>
+          <p class="page-sub">Record income or expense</p>
+        </div>
+      </header>
+
+      <div class="form-card">
+        <input type="hidden" id="editId" />
+
+        <!-- Type toggle -->
+        <div class="type-toggle">
+          <button class="type-btn active" data-type="expense">Expense</button>
+          <button class="type-btn" data-type="income">Income</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="label">Title *</label>
+            <input class="input" type="text" id="fTitle" placeholder="e.g. Lunch at Café" />
+          </div>
+          <div class="field">
+            <label class="label">Amount (₹) *</label>
+            <input class="input" type="number" id="fAmount" placeholder="0.00" min="0.01" step="0.01" />
+          </div>
+          <div class="field">
+            <label class="label">Category *</label>
+            <select class="input" id="fCategory"></select>
+          </div>
+          <div class="field">
+            <label class="label">Date *</label>
+            <input class="input" type="date" id="fDate" />
+          </div>
+          <div class="field field--full">
+            <label class="label">Notes</label>
+            <textarea class="input" id="fNotes" rows="3" placeholder="Optional notes…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn--ghost" id="cancelBtn" style="display:none">Cancel</button>
+          <button class="btn btn--primary" id="submitBtn">Save Entry</button>
+        </div>
+        <div class="form-error" id="formError"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Delete modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <h3>Delete Entry?</h3>
+      <p>This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn btn--ghost" id="cancelDelete">Cancel</button>
+        <button class="btn btn--danger" id="confirmDelete">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
