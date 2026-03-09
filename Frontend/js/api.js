@@ -1,39 +1,63 @@
 // ─────────────────────────────────────────────
-//  api.js  —  All backend communication
+// api.js — Backend communication
 // ─────────────────────────────────────────────
 
-const API_BASE = "http://localhost:5000/api";
+const API_BASE = "https://expense-tacker-6ugn.onrender.com/api";
+
+async function request(method, path, body = null) {
+  const options = {
+    method: method,
+    headers: {
+      "Content-Type": "application/json"
+    }
+  };
+
+  if (body) {
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, options);
+
+  if (!response.ok) {
+    throw new Error("Network response was not ok");
+  }
+
+  const data = await response.json();
+  return data;
+}
 
 const api = {
-  async request(method, path, body = null) {
-    const opts = {
-      method,
-      headers: { "Content-Type": "application/json" },
-    };
-    if (body) opts.body = JSON.stringify(body);
 
-    const res = await fetch(`${API_BASE}${path}`, opts);
-    const data = await res.json();
-
-    if (!data.success) throw new Error(data.message || "API error");
-    return data;
+  // Health check
+  health() {
+    return request("GET", "/health");
   },
-
-  // Health
-  async health()           { return this.request("GET", "/health"); },
 
   // Expenses
-  async getExpenses(params = {}) {
-    const qs = new URLSearchParams(params).toString();
-    return this.request("GET", `/expenses${qs ? "?" + qs : ""}`);
+  getExpenses(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const url = query ? `/expenses?${query}` : "/expenses";
+    return request("GET", url);
   },
-  async getStats(month, year) {
-    return this.request("GET", `/expenses/stats?month=${month}&year=${year}`);
+
+  getStats(month, year) {
+    return request("GET", `/expenses/stats?month=${month}&year=${year}`);
   },
-  async createExpense(data)   { return this.request("POST",   "/expenses", data); },
-  async updateExpense(id, data){ return this.request("PUT",  `/expenses/${id}`, data); },
-  async deleteExpense(id)     { return this.request("DELETE", `/expenses/${id}`); },
+
+  createExpense(expense) {
+    return request("POST", "/expenses", expense);
+  },
+
+  updateExpense(id, expense) {
+    return request("PUT", `/expenses/${id}`, expense);
+  },
+
+  deleteExpense(id) {
+    return request("DELETE", `/expenses/${id}`);
+  },
 
   // Categories
-  async getCategories() { return this.request("GET", "/categories"); },
+  getCategories() {
+    return request("GET", "/categories");
+  }
 };
